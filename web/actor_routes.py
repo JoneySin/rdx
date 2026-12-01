@@ -86,7 +86,8 @@ function toggleActorGroup(card){
 .grp-chip{background:rgba(8,47,73,.88);color:#7dd3fc;border:1px solid rgba(56,189,248,.5);border-radius:6px;font-size:10px;font-weight:800;padding:2px 8px;line-height:1.5;text-shadow:none;max-width:100%;min-width:0;overflow-wrap:anywhere}
 .grp-chip i{font-style:normal;color:#e0f2fe;opacity:1;margin-left:2px}
 .grp-body{padding:12px 13px 14px}
-.grp-title{color:var(--text);font-size:13px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grp-title{color:var(--accent-cyan);font-size:13.5px;font-weight:800;letter-spacing:.2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 12px var(--accent-glow)}
+.light .grp-title{color:var(--accent-cyan);text-shadow:none}
 .grp-title-button{width:fit-content;max-width:100%;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}
 .grp-title-button:focus-visible{outline:2px solid var(--accent-cyan);outline-offset:4px;border-radius:2px}
 .grp-card.open .grp-title{-webkit-line-clamp:unset}
@@ -97,7 +98,8 @@ function toggleActorGroup(card){
 .grp-arrow{margin-left:auto;color:var(--muted);font-size:13px;transform:rotate(180deg)}
 .grp-card.open .grp-openhead{display:flex}
 .grp-card.open .grp-master{display:none}
-.grp-open-title{flex:0 1 auto;width:fit-content;max-width:100%;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.grp-open-title{flex:0 1 auto;width:fit-content;max-width:100%;padding:0;border:0;background:none;color:var(--accent-cyan);font:inherit;font-weight:800;letter-spacing:.2px;text-align:left;cursor:pointer;text-shadow:0 0 12px var(--accent-glow)}
+.light .grp-open-title{color:var(--accent-cyan);text-shadow:none}
 .grp-variants{display:none;border-top:1px solid var(--border)}
 .grp-card.open .grp-variants{display:grid;grid-template-columns:1fr;gap:10px;padding:12px}
 @media(min-width:600px){.grp-card.open .grp-variants{grid-template-columns:repeat(3,1fr)}}

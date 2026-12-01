@@ -29,6 +29,8 @@ class temp(object):
     # False until Telegram auth has actually completed.
     BOT_READY = False
     CANCEL = False
+    INDEX_QUEUE = []     # Pending channel index jobs: [{'chat': chat, 'lst_msg_id': id, 'skip': skip, 'collection': col, 'chat_title': title, 'admin_id': id}]
+    INDEX_RUNNING = False
     SEND_ALL_ENABLED = True
     FILES, PM_FILES = {}, {}
     USER_SESSIONS = {}   # web dashboard login sessions  (web/login_routes.py)
