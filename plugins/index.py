@@ -6,7 +6,7 @@ import gc
 from pyrogram import Client, ContinuePropagation, filters, enums
 from pyrogram.errors import FloodWait
 from input_waiter import wait_for_user_message
-from info import ADMINS, LOG_CHANNEL
+from info import ADMINS, LOG_CHANNEL, INDEX_MEDIA_PROBE
 from database.ia_filterdb import save_file, file_already_indexed
 from media_probe import probe_telegram_file, should_probe_media
 from keyboards import ui_button, ui_keyboard
@@ -290,23 +290,21 @@ async def index_files_to_db(lst_msg_id, chat, msg, bot, skip, collection_type="p
                     duplicate += 1
                     continue
 
-                # 🔍 Asli w/h/duration file BYTES se probe — nayi files me wahi
-                # 1280×720-default gadbad na aaye jo purani files me aayi thi
-                # (uploader ke Telegram attributes par bharosa nahi).
-                # Best-effort: fail ho to attributes use hote hain. Probe kabhi
-                # indexing nahi rokta — FloodWait bhi yahin dabta hai (warna ek
-                # flood par poora index cancel ho jaata, jo outer handler karta hai).
+                # 🔍 Asli w/h/duration file BYTES se probe:
+                # MTProto range request se file bytes probe karna 1000 files me 20-30 min le leta hai.
+                # Isliye INDEX_MEDIA_PROBE toggle diya hai (default False = Super Fast Indexing).
                 probed = {}
-                try:
-                    if should_probe_media(media, getattr(media, 'file_name', '') or ''):
-                        probed = await probe_telegram_file(
-                            bot, media.file_id,
-                            file_size=file_size or 0,
-                            file_name=str(getattr(media, 'file_name', '') or ''),
-                        )
-                except Exception as e:
-                    logger.debug(f"[INDEX] probe skipped: {str(e)[:80]}")
-                    probed = {}
+                if INDEX_MEDIA_PROBE:
+                    try:
+                        if should_probe_media(media, getattr(media, 'file_name', '') or ''):
+                            probed = await probe_telegram_file(
+                                bot, media.file_id,
+                                file_size=file_size or 0,
+                                file_name=str(getattr(media, 'file_name', '') or ''),
+                            )
+                    except Exception as e:
+                        logger.debug(f"[INDEX] probe skipped: {str(e)[:80]}")
+                        probed = {}
 
                 sts = await save_file(media, collection_type=collection_type,
                                       probed=probed or None)

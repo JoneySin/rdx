@@ -191,4 +191,10 @@ else:
 # Space- or comma-separated Telegram reaction emojis; empty disables them.
 REACTIONS = parse_reactions()
 
+# ─────────────────────────────────────────────
+# ⚡ INDEXING PROBE TOGGLE (Fast Indexing Engine)
+# By default False: saves Telegram media directly from message metadata without downloading chunks
+INDEX_MEDIA_PROBE = is_enabled('INDEX_MEDIA_PROBE', False)
+
+
 
