@@ -3,41 +3,36 @@ from pathlib import Path
 
 class script(object):
     
-    START_TXT = """<b>🎬 Hey {}, {}!</b>
+    START_TXT = """<b>Hey {}, {}!</b>
 
-<blockquote><b>⚡ Welcome to RdxTv — Next-Gen Cloud Cinema & Series Hub</b></blockquote>
+Welcome to <b>RdxTv</b>. Send any movie or series name to search files."""
 
-╭━━━〔 🌌 <b>RdxTv Core Experience</b> 〕━━━╮
-┃ 📱 <b>RdxTv Mini App</b> — Instant Vault Search
-┃ 🎥 <b>Cinema Player</b> — Smooth 10s Skip & Seek
-┃ 🌐 <b>Web Portal</b> — Curated Series, Posts & Cast
-┃ ⚡ <b>Direct Byte-Stream</b> — Zero-Wait HD Playback
-┃ 💎 <b>RdxTv VIP</b> — Ad-Free Priority Access
-╰━━━━━━━━━━━━━━━━━━━━━━━━━━━╯
+    STATUS_TXT = """🤖 <b>Fast Finder System Telemetry</b>
 
-<i>Tap <b>Launch RdxTv Hub</b> or send any Movie / Series title below to stream instantly! 🚀</i>"""
+👥 <u><b>Network Dynamics:</b></u>
+<blockquote>🧑‍💼 <b>Users:</b> {}
+🏪 <b>Groups:</b> {}
+💎 <b>Premium:</b> {}</blockquote>
 
-    STATUS_TXT = """<b>🛰️ RdxTv System Telemetry</b>
+🗄 <u><b>Data Centre (Total: {}):</b></u>
+<blockquote>🟢 <b>Primary:</b> {} (🖼 {} )
+🔵 <b>Cloud:</b> {} (🖼 {})
+🟠 <b>Archive:</b> {} (🖼 {})</blockquote>
 
-╭━━━〔 👥 <b>Audience & Reach</b> 〕━━━╮
-┃ 👤 <b>Users:</b> <code>{}</code>  │  🏘️ <b>Groups:</b> <code>{}</code>
-┃ 💎 <b>VIP Members:</b> <code>{}</code>
-╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯
+📦 <u><b>Universal Directory (Total: {}):</b></u>
+<blockquote>🎭 <b>Actors:</b> {}
+📱 <b>Apps:</b> {}
+🌐 <b>Websites:</b> {}</blockquote>
 
-╭━━━〔 🗄️ <b>RdxTv Media Vaults</b> 〕━━━╮
-┃ 📦 <b>Total Indexed:</b> <code>{}</code>
-┃ 🎬 <b>Primary Vault:</b> <code>{}</code> <i>(🖼️ {})</i>
-┃ ☁️ <b>Cloud Vault:</b> <code>{}</code> <i>(🖼️ {})</i>
-┃ 🗄️ <b>Archive Vault:</b> <code>{}</code> <i>(🖼️ {})</i>
-╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯
+📝 <u><b>Posts CMS (Total: {}):</b></u>
+<blockquote>🎬 <b>Movies:</b> {}
+📺 <b>Web Series:</b> {}
+📱 <b>App Video:</b> {}
+🔞 <b>Porn:</b> {}</blockquote>
 
-╭━━━〔 🎭 <b>Directory & Studio</b> 〕━━━╮
-┃ 🌟 <b>Profiles:</b> <code>{}</code> <i>(🎭 {} │ 📱 {} │ 🌐 {})</i>
-┃ 🎞️ <b>Posts:</b> <code>{}</code> <i>(🎬 {} │ 📺 {} │ 📱 {} │ 🔞 {})</i>
-┃ 🖼️ <b>Total Posters:</b> <code>{}</code>
-╰━━━━━━━━━━━━━━━━━━━━━━━━━━╯
-
-⏱️ <b>Engine Uptime:</b> <code>{}</code>"""
+⚙️ <u><b>Engine Metrics:</b></u>
+<blockquote>🖼 <b>Global Thumbs:</b> {}
+⏱ <b>Uptime:</b> {}</blockquote>"""
 
     USER_STATUS_TXT = """<b>🌐 RdxTv Cloud Library</b>
 
@@ -76,9 +71,7 @@ class script(object):
 • Include the release year if needed (e.g. <code>Avatar 2009</code>)
 • Avoid extra symbols or emojis</blockquote>"""
     
-    FILE_CAPTION = """<b>🎬 {file_name}</b>
-
-<i>⚡ Powered by <b>RdxTv</b></i>"""
+    FILE_CAPTION = """<b>🎬 {file_name}</b>"""
 
     WELCOME_TEXT = """👋 Welcome {mention} to <b>{title}</b>! 🎬
 <i>Send any Movie or Series name to search on RdxTv.</i>"""
@@ -89,30 +82,23 @@ class script(object):
 
     ADMIN_COMMAND_TXT = """<blockquote><b>👑 <u>RdxTv Admin Console</u></b></blockquote>
 
+• /start - Launch Admin Hub &amp; Mini App
 • /stats - Live database &amp; vault telemetry
+• /link - Direct Watch &amp; Download link (reply to media)
+• /id - Inspect User, Chat &amp; Media ID
 • /delete - Move file to Recycle Bin
 • /delete_all - Clear vault collection
-• /add_prm - Grant RdxTv VIP access
-• /rm_prm - Revoke RdxTv VIP access
-• /prm_list - Active RdxTv VIP members
-• /web_users - RdxTv Web Portal accounts
-{repair_command}• /restart - Restart RdxTv engine
 • /sendAll on|off - Toggle Send All group buttons
-• /users - Export users.txt backup
-• /chats - Export chats.txt backup
+{repair_command}• /restart - Restart RdxTv engine
 
-<blockquote><b>🛠️ <u>Vault &amp; Chat Maintenance</u></b></blockquote>
+<blockquote><b>🛠️ <u>Database Maintenance</u></b></blockquote>
 
-• /leave &lt;chat_id&gt; - Disconnect from a chat
-• /invite_link &lt;chat_id&gt; - Generate invite link
-• /ban_grp | /unban_grp &lt;id&gt; [reason] - Moderate group access
-• /ban_user | /unban_user &lt;id&gt; [reason] - Moderate user access
 • /check_db - Primary → Cloud vault migration check
 • /cancel - Cancel a running /check_db
 
 <blockquote><b>⚙️ <u>Group Controls</u></b></blockquote>
 
-• /search - Auto Filter search
+• /search on|off - Toggle group auto-filter search
 • /settings - Group filter settings
 • /button_style - Inline result button style""".replace(
         "{repair_command}",
@@ -136,13 +122,11 @@ class script(object):
     USER_COMMAND_TXT = """<blockquote><b>🎬 <u>RdxTv User Commands</u></b></blockquote>
 
 • /start - Launch RdxTv hub &amp; Mini App
-• /plan - Explore RdxTv VIP plans
-• /myplan - Check your RdxTv VIP status
 • /id - View Telegram User &amp; Chat ID
-• /link - Direct Watch &amp; Download link (reply to media, VIP)"""
+• /link - Direct Watch &amp; Download link (reply to media)"""
 
     LOG_INDEX_TXT = """#RdxTvIndexReport
-╭━━━〔 📥 <b>RdxTv Vault Indexer</b> 〕━━━╮
+╭━━━〔 📥 <b>RdxTv Indexer</b> 〕━━━╮
 ┃ 📢 <b>Channel:</b> {}
 ┃ 🆔 <b>ID:</b> <code>{}</code>
 ┃ 🗂️ <b>Vault:</b> <code>#{}</code>

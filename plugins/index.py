@@ -6,7 +6,7 @@ import gc
 from pyrogram import Client, ContinuePropagation, filters, enums
 from pyrogram.errors import FloodWait
 from input_waiter import wait_for_user_message
-from info import ADMINS, LOG_CHANNEL
+from info import ADMINS, LOG_CHANNEL, INDEX_MEDIA_PROBE
 from database.ia_filterdb import save_file, file_already_indexed
 from media_probe import probe_telegram_file, should_probe_media
 from keyboards import ui_button, ui_keyboard
@@ -123,15 +123,33 @@ async def index_files(bot, query):
         collection = data_parts[5]
         
         msg = query.message
-        await msg.edit(f"Starting Indexing to <b>{collection.upper()}</b> collection...")
         
         try: chat = int(chat)
         except: pass
+
+        # Agar pehle se koi index chal raha hai to ise queue me daalein
+        if lock.locked() or temp.INDEX_RUNNING:
+            temp.INDEX_QUEUE.append({
+                'chat': chat,
+                'lst_msg_id': int(lst_msg_id),
+                'skip': int(skip),
+                'collection': collection,
+                'msg': msg,
+                'bot': bot,
+                'admin_id': query.from_user.id
+            })
+            pos = len(temp.INDEX_QUEUE)
+            return await msg.edit(
+                f"⏳ <b>Channel added to Index Queue!</b> (Position: #{pos})\n\n"
+                f"Jaise hi current channel ka indexing khatam hoga, ye apne aap start ho jayega."
+            )
         
+        await msg.edit(f"Starting Indexing to <b>{collection.upper()}</b> collection...")
         await index_files_to_db(int(lst_msg_id), chat, msg, bot, int(skip), collection)
     
     elif ident == 'cancel':
         temp.CANCEL = True
+        temp.INDEX_QUEUE.clear()  # Queue bhi clear kar do
         await query.message.edit("Trying to cancel Indexing...")
 
 
@@ -142,9 +160,6 @@ async def auto_index(bot, message):
             # This admin PM is not an indexing request. Returning alone would
             # consume it, so hand it to the search/command handlers instead.
             raise ContinuePropagation
-    
-    if lock.locked():
-        return await message.reply('⏳ Wait until previous indexing process completes.')
     
     if message.forward_from_chat and message.forward_from_chat.type == enums.ChatType.CHANNEL:
         last_msg_id = message.forward_from_message_id
@@ -170,6 +185,10 @@ async def auto_index(bot, message):
     if chat.type != enums.ChatType.CHANNEL:
         return await message.reply("⚠️ I can only index channels.")
 
+    queue_info = ""
+    if lock.locked() or temp.INDEX_RUNNING:
+        queue_info = f"\n\n⏳ <i>Index already in progress. If started, this channel will be queued (Position #{len(temp.INDEX_QUEUE) + 1}).</i>"
+
     buttons = [
         [
             ui_button('⚡ START INDEXING (Skip 0)', callback_data=f'index#yes#{chat_id}#{last_msg_id}#0')
@@ -184,7 +203,8 @@ async def auto_index(bot, message):
     await message.reply(
         f'🗂️ <b>Ready to Index:</b>\n\n'
         f'📢 Channel: <b>{chat.title}</b>\n'
-        f'📨 Total Messages: <code>{last_msg_id}</code>\n\n'
+        f'📨 Total Messages: <code>{last_msg_id}</code>'
+        f'{queue_info}\n\n'
         f'Choose an option:',
         reply_markup=ui_keyboard(buttons)
     )
@@ -290,23 +310,21 @@ async def index_files_to_db(lst_msg_id, chat, msg, bot, skip, collection_type="p
                     duplicate += 1
                     continue
 
-                # 🔍 Asli w/h/duration file BYTES se probe — nayi files me wahi
-                # 1280×720-default gadbad na aaye jo purani files me aayi thi
-                # (uploader ke Telegram attributes par bharosa nahi).
-                # Best-effort: fail ho to attributes use hote hain. Probe kabhi
-                # indexing nahi rokta — FloodWait bhi yahin dabta hai (warna ek
-                # flood par poora index cancel ho jaata, jo outer handler karta hai).
+                # 🔍 Asli w/h/duration file BYTES se probe:
+                # MTProto range request se file bytes probe karna 1000 files me 20-30 min le leta hai.
+                # Isliye INDEX_MEDIA_PROBE toggle diya hai (default False = Super Fast Indexing).
                 probed = {}
-                try:
-                    if should_probe_media(media, getattr(media, 'file_name', '') or ''):
-                        probed = await probe_telegram_file(
-                            bot, media.file_id,
-                            file_size=file_size or 0,
-                            file_name=str(getattr(media, 'file_name', '') or ''),
-                        )
-                except Exception as e:
-                    logger.debug(f"[INDEX] probe skipped: {str(e)[:80]}")
-                    probed = {}
+                if INDEX_MEDIA_PROBE:
+                    try:
+                        if should_probe_media(media, getattr(media, 'file_name', '') or ''):
+                            probed = await probe_telegram_file(
+                                bot, media.file_id,
+                                file_size=file_size or 0,
+                                file_name=str(getattr(media, 'file_name', '') or ''),
+                            )
+                    except Exception as e:
+                        logger.debug(f"[INDEX] probe skipped: {str(e)[:80]}")
+                        probed = {}
 
                 sts = await save_file(media, collection_type=collection_type,
                                       probed=probed or None)
@@ -348,4 +366,35 @@ async def index_files_to_db(lst_msg_id, chat, msg, bot, skip, collection_type="p
                 except Exception as log_err:
                     logger.error(f"Failed to send indexing log to LOG_CHANNEL: {log_err}")
         finally:
+            temp.INDEX_RUNNING = False
             gc.collect() # अंतिम इन-मेमोरी क्लीनअप पैश ताकि कोएब रैम खाली रहे
+
+    # Queue me agla channel pending hai to use automatically start karein
+    await process_next_queued_index()
+
+
+async def process_next_queued_index():
+    """Picks next pending channel from temp.INDEX_QUEUE and triggers indexing."""
+    if not temp.INDEX_QUEUE or lock.locked() or temp.INDEX_RUNNING:
+        return
+    next_job = temp.INDEX_QUEUE.pop(0)
+    try:
+        msg = next_job['msg']
+        await msg.edit(
+            f"🚀 <b>Auto-starting queued index!</b>\n\n"
+            f"Collection: <b>{next_job['collection'].upper()}</b>\n"
+            f"Remaining in queue: <code>{len(temp.INDEX_QUEUE)}</code>"
+        )
+        temp.INDEX_RUNNING = True
+        asyncio.create_task(index_files_to_db(
+            next_job['lst_msg_id'],
+            next_job['chat'],
+            msg,
+            next_job['bot'],
+            next_job['skip'],
+            next_job['collection']
+        ))
+    except Exception as e:
+        logger.error(f"Error starting next queued index: {e}")
+        # Try next in queue if current failed
+        await process_next_queued_index()

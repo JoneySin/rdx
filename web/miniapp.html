@@ -224,7 +224,7 @@ __BRAND_CSS__
   </div>
   <div class="main">
     <div class="rg" id="results">
-      <div class="stb"><div class="sti">🎬</div><div class="stt">Explore RdxTv Vault</div><div>Type any movie or web series name above to stream instantly</div></div>
+      <div class="stb"><div class="sti">🎬</div><div class="stt">Search Movies &amp; Series</div><div>Type any movie or web series name above to stream instantly</div></div>
     </div>
     <div class="pg" id="pgBox">
       <button class="pb2" id="pBtn" onclick="prev()">◀ Prev</button>
@@ -360,7 +360,7 @@ Q1('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(qLiveTi
 
 function showErr(type,extra=''){
   let icon='❌',title='Error',msg=extra;
-  if(type==='auth'){icon='🔒';title='Access Denied';msg='Premium required. Use /plan in bot PM.';}
+  if(type==='auth'){icon='🔒';title='Access Denied';msg='Access Denied. Admin authorization required.';}
   if(type==='rate'){icon='⏳';title='Thoda Ruko!';msg='Search throttled. Wait a moment.';}
   if(type==='init'){icon='⚠️';title='Security Error';msg='Only works inside official Telegram app.';}
   state('#results','#pgBox',icon,title,msg);

@@ -75,7 +75,8 @@ CARD_CSS = """
 .grp-chip{background:rgba(8,47,73,.88);color:#7dd3fc;border:1px solid rgba(56,189,248,.5);border-radius:6px;font-size:10px;font-weight:800;padding:2px 8px;line-height:1.5;text-shadow:none;max-width:100%;min-width:0;overflow-wrap:anywhere}
 .grp-chip i{font-style:normal;color:#e0f2fe;opacity:1;margin-left:2px}
 .grp-body{padding:12px 13px 14px}
-.grp-title{color:var(--text);font-size:13px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grp-title{color:var(--accent-cyan);font-size:13.5px;font-weight:800;letter-spacing:.2px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 0 12px var(--accent-glow)}
+.light .grp-title{color:var(--accent-cyan);text-shadow:none}
 .grp-title-button{width:fit-content;max-width:100%;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}
 .grp-title-button:focus-visible{outline:2px solid var(--accent-cyan);outline-offset:4px;border-radius:2px}
 .grp-card.open .grp-title{-webkit-line-clamp:unset}
@@ -90,7 +91,8 @@ CARD_CSS = """
 .res-grid.mode-none .grp-card.grp-active .grp-master .grp-textadmin{display:flex}
 .res-grid.mode-none .grp-openhead .grp-oadmin{display:none}
 .res-grid.mode-none .grp-card.grp-active .grp-openhead .grp-oadmin{display:flex}
-.grp-open-title{flex:0 1 auto;width:fit-content;max-width:100%;padding:0;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.grp-open-title{flex:0 1 auto;width:fit-content;max-width:100%;padding:0;border:0;background:none;color:var(--accent-cyan);font:inherit;font-weight:800;letter-spacing:.2px;text-align:left;cursor:pointer;text-shadow:0 0 12px var(--accent-glow)}
+.light .grp-open-title{color:var(--accent-cyan);text-shadow:none}
 .grp-open-title:focus-visible{outline:2px solid var(--accent-cyan);outline-offset:3px}
 .grp-card.grp-active .grp-master .poster-admin{opacity:1;visibility:visible;transform:translateY(0);pointer-events:all}
 .grp-title{cursor:pointer}
@@ -1095,25 +1097,7 @@ async def logout(req):
 
 @dashboard_routes.get('/premium_expired')
 async def premium_expired(req):
-    role, tg_id = await get_auth(req)
-    if not role:
-        return web.HTTPFound('/login')
-    content = (
-        '<div style="text-align:center;">'
-        '<div style="font-size:48px;margin-bottom:14px;">&#9203;</div>'
-        '<p style="color:var(--muted);margin-bottom:26px;font-size:14px;line-height:1.6;">Your access to <b>RdxTv Web</b> has expired. '
-        'Renew your VIP pass via the Telegram Bot to resume instant streaming.</p>'
-        '<div class="scard" style="text-align:left;margin-bottom:24px;padding:18px;">'
-        '<div class="scard-label" style="color:var(--accent-cyan);">How to Renew RdxTv VIP</div>'
-        '<div class="scard-sub" style="color:var(--text);margin-bottom:6px;">1. Open the RdxTv Telegram Bot</div>'
-        '<div class="scard-sub" style="color:var(--text);margin-bottom:6px;">2. Send the <b>/plan</b> command</div>'
-        '<div class="scard-sub" style="color:var(--text);">3. Activate instantly via UPI</div>'
-        '</div>'
-        f'<a href="https://t.me/{temp.U_NAME}" class="submit-btn" style="text-decoration:none;display:block;">Open RdxTv Bot &rarr;</a>'
-        '<a href="/logout" style="display:block;margin-top:20px;color:var(--muted);text-decoration:none;font-weight:600;">Sign Out</a>'
-        '</div>'
-    )
-    return build_page("VIP Expired - RdxTv", form_wrapper("VIP Pass Expired", content), "login-bg")
+    return web.HTTPFound('/login')
 
 
 # ✅ OPTIMIZATION 2: Koyeb Health Check Route

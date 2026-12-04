@@ -7,8 +7,7 @@ for key, value in {
     "API_ID": "1", "API_HASH": "test", "BOT_TOKEN": "1:test", "ADMINS": "1",
     "LOG_CHANNEL": "-1001", "BIN_CHANNEL": "-1002",
     "DATABASE_URL": "mongodb://localhost:27017", "URL": "https://example.com",
-    "UPI_ID": "test@upi", "UPI_NAME": "Test Merchant", "RECEIPT_SEND_USERNAME": "@admin",
-}.items():
+    }.items():
     os.environ.setdefault(key, value)
 
 from Script import script
@@ -23,7 +22,7 @@ class RdxTvRebrandTests(unittest.TestCase):
         self.assertNotIn("Fast Finder", start_msg)
 
         status_msg = script.STATUS_TXT.format(*range(21))
-        self.assertIn("RdxTv", status_msg)
+        self.assertIn("Telemetry", status_msg)
 
         user_status_msg = script.USER_STATUS_TXT.format(*range(10))
         self.assertIn("RdxTv", user_status_msg)
@@ -38,7 +37,7 @@ class RdxTvRebrandTests(unittest.TestCase):
         self.assertIn("RdxTv", log_msg)
 
         cap_msg = script.FILE_CAPTION.format(file_name="Sample.mkv")
-        self.assertIn("RdxTv", cap_msg)
+        self.assertIn("Sample.mkv", cap_msg)
 
     def test_web_brand_and_aurora_theme_tokens(self):
         self.assertIn("Rdx", BRAND_MARKUP)
